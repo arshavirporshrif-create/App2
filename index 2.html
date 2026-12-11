@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f6f78">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بایگانی">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>بایگانی بیماران</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2733;--mute:#6b7785;--pri:#1f6f78;--pri-d:#16545b;--danger:#c0392b;--line:#e1e6eb;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.8}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+header.top{background:var(--pri);color:#fff;position:sticky;top:0;z-index:10}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
+header.top h1{font-size:18px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+button,.btn{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--pri);color:#fff}
+button:hover{background:var(--pri-d)}
+button.ghost,.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+header.top button{background:rgba(255,255,255,.18)}
+button.danger{background:var(--danger)}
+button.sm{padding:5px 11px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{font-family:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+.row{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:700px){.row.c2{grid-template-columns:1fr 1fr}.row.c3{grid-template-columns:1fr 1fr 1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .grow{flex:1;min-width:200px}
+.grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:1fr 1fr}}
+.item{cursor:pointer;margin:0}
+.item:hover{border-color:var(--pri)}
+.item h3{margin:0 0 4px;font-size:17px}
+.meta{color:var(--mute);font-size:13px}
+.tag{display:inline-block;background:#e6f2f3;color:var(--pri-d);border-radius:20px;padding:1px 10px;font-size:13px;margin-left:6px}
+.tag.ins{background:#f1ecf8;color:#5b3d8f}
+.field{margin-bottom:14px}
+.field .k{color:var(--mute);font-size:13px}
+.field .v{white-space:pre-wrap}
+.voice{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.voice audio{flex:1;min-width:200px;height:40px}
+.rec{color:var(--danger);font-weight:700}
+.hidden{display:none!important}
+.login{max-width:380px;margin:10vh auto 0}
+.err{color:var(--danger);font-size:14px;min-height:22px}
+.empty{text-align:center;color:var(--mute);padding:30px}
+.info{display:grid;gap:6px 18px;grid-template-columns:1fr}
+@media(min-width:700px){.info{grid-template-columns:1fr 1fr 1fr}}
+.cur{background:#eef7f3;border:1px solid #cfe7dc;border-radius:10px;padding:12px;margin-bottom:14px}
+.visit{border-right:4px solid var(--pri);padding-right:12px}
+.visit.old{border-right-color:#b8c4cc}
+.visit .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+h2.sec{font-size:17px;margin:18px 0 8px}
+.warn{background:#fff6e5;border:1px solid #f0d9a8;color:#7a5200;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.bar{height:8px;background:#e1e6eb;border-radius:8px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--pri)}
+.stack>*{margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header class="top hidden" id="topbar">
+  <div class="wrap">
+    <h1>🗂️ بایگانی بیماران</h1>
+    <div>
+      <button class="sm" id="btnSettings">تنظیمات و پشتیبان</button>
+      <button class="sm" id="btnLock">قفل</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- قفل -->
+<section id="view-lock" class="hidden">
+  <div class="card login">
+    <h2 id="lockTitle" style="margin-top:0">ورود</h2>
+    <p class="meta" id="lockHint"></p>
+    <label>رمز برنامه</label>
+    <input id="lockPw" type="password" autocomplete="off" dir="ltr">
+    <div id="lockPw2Wrap" class="hidden">
+      <label>تکرار رمز</label>
+      <input id="lockPw2" type="password" autocomplete="off" dir="ltr">
+    </div>
+    <p class="err" id="lockErr"></p>
+    <button id="btnUnlock" style="width:100%">ورود</button>
+    <p style="margin-top:14px"><a href="#" id="btnForgot" class="meta">رمز را فراموش کرده‌ام</a></p>
+    <div id="forgotBox" class="warn hidden">
+      رمز برنامه قابل بازیابی نیست. تنها راه، پاک کردن اطلاعات برنامه و بازیابی از <b>فایل پشتیبان</b> است. اگر پشتیبان نداری، اطلاعات از دست می‌رود.
+      <div style="margin-top:8px"><button class="danger sm" id="btnErase">حذف همه اطلاعات و شروع از اول</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- لیست -->
+<section id="view-list" class="hidden">
+  <div id="bkBanner" class="warn hidden"></div>
+  <div class="toolbar">
+    <input class="grow" id="q" placeholder="جستجو: نام، کد ملی، موبایل، تشخیص، دارو، شرح حال…">
+    <button id="btnNew">+ بیمار جدید</button>
+  </div>
+  <div class="toolbar">
+    <select id="fDx" style="flex:2;min-width:150px"><option value="">همه تشخیص‌ها</option></select>
+    <input type="date" id="fFrom" style="flex:1;min-width:130px" title="ویزیت از تاریخ">
+    <input type="date" id="fTo" style="flex:1;min-width:130px" title="ویزیت تا تاریخ">
+    <button class="ghost sm" id="btnClear">پاک کردن فیلترها</button>
+  </div>
+  <div class="meta" id="count" style="margin-bottom:8px"></div>
+  <div class="grid" id="list"></div>
+  <div style="text-align:center;margin:12px 0"><button class="ghost hidden" id="btnMore">نمایش بیشتر</button></div>
+</section>
+
+<!-- جزئیات بیمار -->
+<section id="view-detail" class="hidden">
+  <div class="toolbar">
+    <button class="ghost" id="dBack">← بازگشت</button>
+    <span class="grow"></span>
+    <button id="dNewVisit">+ شرح حال / دارو جدید</button>
+    <button class="ghost" id="dEdit">ویرایش مشخصات</button>
+    <button class="danger" id="dDelete">حذف بیمار</button>
+  </div>
+  <div class="card" id="detailHead"></div>
+  <div id="detailVisits"></div>
+</section>
+
+<!-- فرم مشخصات بیمار -->
+<section id="view-pform" class="hidden">
+  <div class="card">
+    <h2 id="pTitle" style="margin-top:0"></h2>
+    <div class="row c3">
+      <div><label>نام بیمار *</label><input id="pName"></div>
+      <div><label>کد پرونده</label><input id="pCode"></div>
+      <div><label>کد ملی</label><input id="pNid" inputmode="numeric" maxlength="10" dir="ltr" placeholder="۱۰ رقم"></div>
+      <div><label>شماره موبایل</label><input id="pMobile" inputmode="tel" maxlength="11" dir="ltr" placeholder="09123456789"></div>
+      <div><label>نوع بیمه</label><input id="pIns" list="insList" placeholder="انتخاب یا تایپ">
+        <datalist id="insList">
+          <option value="تأمین اجتماعی"><option value="سلامت ایرانیان"><option value="نیروهای مسلح">
+          <option value="بیمه تکمیلی"><option value="آزاد (بدون بیمه)">
+        </datalist>
+      </div>
+      <div><label>تشخیص / نوع بیماری</label><input id="pDiag" list="dxList"><datalist id="dxList"></datalist></div>
+    </div>
+    <p class="err" id="pErr"></p>
+    <div class="toolbar">
+      <button id="pSave">ذخیره</button>
+      <button class="ghost" id="pCancel">انصراف</button>
+    </div>
+  </div>
+</section>
+
+<!-- فرم ویزیت -->
+<section id="view-vform" class="hidden">
+  <div class="card">
+    <h2 id="vTitle" style="margin-top:0"></h2>
+    <div class="row c2">
+      <div><label>تاریخ ویزیت</label><input type="date" id="vDate"></div>
+    </div>
+    <label>شرح حال</label>
+    <textarea id="vHist" style="min-height:160px"></textarea>
+    <label>داروها</label>
+    <div class="meta" id="vMedsNote"></div>
+    <textarea id="vMeds" style="min-height:90px"></textarea>
+    <label>یادداشت پیگیری</label>
+    <textarea id="vFollow" style="min-height:80px"></textarea>
+
+    <label>یادداشت‌های صوتی این ویزیت</label>
+    <div id="existingVoices"></div>
+    <div id="pendingVoices"></div>
+    <div class="toolbar" style="margin-top:8px">
+      <button class="ghost" id="btnRec">🎙️ شروع ضبط</button>
+      <span class="rec hidden" id="recTime"></span>
+      <label class="btn ghost" style="margin:0">آپلود فایل صوتی<input type="file" id="fileAudio" accept="audio/*" multiple hidden></label>
+    </div>
+
+    <p class="err" id="vErr"></p>
+    <div class="toolbar">
+      <button id="vSave">ذخیره</button>
+      <button class="ghost" id="vCancel">انصراف</button>
+    </div>
+  </div>
+</section>
+
+<!-- تنظیمات -->
+<section id="view-settings" class="hidden">
+  <div class="toolbar"><button class="ghost" id="sBack">← بازگشت</button></div>
+
+  <div class="card stack">
+    <h2 style="margin-top:0">پشتیبان‌گیری</h2>
+    <div class="meta" id="lastBackup"></div>
+    <div class="warn">اطلاعات فقط روی همین دستگاه ذخیره می‌شود. اگر گوشی گم شود، خراب شود یا اطلاعات مرورگر پاک شود، <b>تنها راه بازگشت، فایل پشتیبان است</b>. هر هفته یک بار پشتیبان بگیر و فایل را جای دیگری (مثلاً کامپیوتر) هم نگه دار.</div>
+    <div class="toolbar">
+      <button id="btnBackup">پشتیبان کامل (JSON)</button>
+      <button class="ghost" id="btnShare">ارسال/ذخیره پشتیبان (Share)</button>
+      <button class="ghost" id="btnCsv">خروجی CSV (اکسل)</button>
+      <label class="btn ghost" style="margin:0">بازیابی از فایل<input type="file" id="fileRestore" accept=".json,application/json" hidden></label>
+    </div>
+    <div id="autoInfo" class="warn hidden" style="background:#eef7f3;border-color:#cfe7dc;color:#14523f"></div>
+    <p class="err" id="sMsg"></p>
+  </div>
+
+  <div class="card stack">
+    <h2 style="margin-top:0">فضای ذخیره‌سازی</h2>
+    <div id="storInfo" class="meta">در حال بررسی…</div>
+    <div class="bar"><i id="storBar" style="width:0"></i></div>
+    <div id="persistInfo" class="meta"></div>
+    <button class="ghost sm" id="btnPersist">درخواست ذخیره‌سازی دائمی</button>
+  </div>
+
+  <div class="card stack">
+    <h2 style="margin-top:0">امنیت</h2>
+    <button class="ghost" id="btnChangePw">تغییر رمز برنامه</button>
+    <div class="meta">برنامه بعد از ۵ دقیقه بی‌حرکتی یا بعد از یک دقیقه بیرون رفتن از صفحه، خودکار قفل می‌شود. اطلاعات داخل حافظه مرورگر رمزنگاری نشده‌اند؛ قفل گوشی را حتماً فعال نگه دار.</div>
+  </div>
+
+  <div class="card stack">
+    <h2 style="margin-top:0">نصب روی صفحه اصلی</h2>
+    <div class="meta">اندروید (Chrome): منوی ⋮ ← Add to Home screen<br>آیفون (Safari): دکمه Share ← Add to Home Screen</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ===================== تنظیمات ===================== */
+const AUTO_LOCK_MIN = 5;          // قفل خودکار بعد از بی‌حرکتی (دقیقه)
+const HIDDEN_LOCK_SEC = 60;       // قفل بعد از بیرون رفتن از صفحه (ثانیه)
+const PAGE_SIZE = 100;            // تعداد کارت در هر صفحه لیست
+const BACKUP_WARN_DAYS = 14;      // یادآوری پشتیبان
+const MIN_PW = 6;
+
+/* ===================== ابزارها ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const faToEn = s => String(s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const norm = s => faToEn(s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[ً-ٰٟ]/g, '').replace(/‌/g, ' ').toLowerCase();
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('fa-IR') : '—';
+const fmtDT = d => d ? new Date(d).toLocaleString('fa-IR') : '';
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const blobToB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1] || ''); f.onerror = () => rej(f.error); f.readAsDataURL(blob); });
+
+const views = ['lock','list','detail','pform','vform','settings'];
+function show(name){
+  views.forEach(v => $('#view-' + v).classList.toggle('hidden', v !== name));
+  $('#topbar').classList.toggle('hidden', name === 'lock');
+  window.scrollTo(0, 0);
+}
+
+/* ---- رمزنگاری (نیاز به https یا file) ---- */
+const HAS_SUBTLE = !!(window.crypto && crypto.subtle);
+async function hashPw(pw, salt){
+  if (HAS_SUBTLE) {
+    const k = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, k, 256));
+  }
+  let h = 2166136261; const data = te.encode(pw + b64(salt));      // جایگزین ساده (فقط برای قفل ظاهری)
+  for (let r = 0; r < 50000; r++) for (let i = 0; i < data.length; i++) { h ^= data[i]; h = Math.imul(h, 16777619) >>> 0; }
+  return 'x' + h.toString(16);
+}
+async function aesKey(pw, salt, usage){
+  const k = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, usage);
+}
+
+/* ===================== پایگاه داده (IndexedDB) ===================== */
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('archive-local', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('patients', { keyPath: 'id' });
+      const v = d.createObjectStore('visits', { keyPath: 'id' }); v.createIndex('patient_id', 'patient_id');
+      const o = d.createObjectStore('voices', { keyPath: 'id' }); o.createIndex('patient_id', 'patient_id'); o.createIndex('visit_id', 'visit_id');
+      d.createObjectStore('meta', { keyPath: 'key' });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const txDone = tx => new Promise((res, rej) => { tx.oncomplete = () => { scheduleAutoBackup(); res(); }; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('abort')); });
+const store = (n, m = 'readonly') => db.transaction(n, m).objectStore(n);
+const getAll = (n, idx, key) => req(idx ? store(n).index(idx).getAll(key) : store(n).getAll());
+const putOne = (n, v) => { if (n !== 'meta') scheduleAutoBackup(); return req(store(n, 'readwrite').put(v)); };
+const getMeta = async k => (await req(store('meta').get(k)))?.value;
+const setMeta = (k, value) => putOne('meta', { key: k, value });
+
+/* ===================== حافظه برنامه ===================== */
+let P = new Map();                 // بیماران + خلاصه ویزیت‌ها
+let unlocked = false, lockRec = null, failN = 0;
+let curId = null, curVisits = [], curVoices = [];
+let pEditing = null, ve = null;
+let shown = PAGE_SIZE, lastResult = [], searchSeq = 0;
+let objUrls = [];
+const mkUrl = blob => { const u = URL.createObjectURL(blob); objUrls.push(u); return u; };
+const clearUrls = () => { objUrls.forEach(u => URL.revokeObjectURL(u)); objUrls = []; };
+
+function indexText(p){ p._n = norm([p.full_name, p.file_code, p.national_id, p.mobile, p.insurance, p.diagnosis].join(' ')); }
+function addVisitSummary(p, v){
+  if (v.visit_date) p.dates.push(v.visit_date);
+  const k = (v.visit_date || '') + '|' + (v.created_at || '');
+  if (!p._k || k > p._k) { p._k = k; p.last = v.visit_date || null; p.lastMeds = v.medications || ''; }
+}
+async function loadAll(){
+  const ps = await getAll('patients');
+  P = new Map(ps.map(p => { const o = { ...p, dates: [], last: null, lastMeds: '', _k: '' }; indexText(o); return [o.id, o]; }));
+  await new Promise((res, rej) => {
+    const c = store('visits').openCursor();
+    c.onsuccess = () => { const cur = c.result; if (!cur) return res(); const p = P.get(cur.value.patient_id); if (p) addVisitSummary(p, cur.value); cur.continue(); };
+    c.onerror = () => rej(c.error);
+  });
+}
+async function refreshSummary(id){
+  const p = P.get(id); if (!p) return;
+  p.dates = []; p.last = null; p.lastMeds = ''; p._k = '';
+  (await getAll('visits', 'patient_id', id)).forEach(v => addVisitSummary(p, v));
+}
+
+/* ===================== قفل برنامه ===================== */
+function renderLock(){
+  const setup = !lockRec;
+  $('#lockTitle').textContent = setup ? 'تعیین رمز برنامه' : 'ورود';
+  $('#lockHint').textContent = setup ? `یک رمز برای باز کردن برنامه تعیین کن (حداقل ${MIN_PW} حرف). این رمز قابل بازیابی نیست؛ آن را جای امنی بنویس.` : '';
+  $('#btnUnlock').textContent = setup ? 'ذخیره رمز و ورود' : 'ورود';
+  $('#lockPw2Wrap').classList.toggle('hidden', !setup);
+  $('#btnForgot').classList.toggle('hidden', setup);
+  $('#forgotBox').classList.add('hidden');
+  $('#lockPw').value = ''; $('#lockPw2').value = ''; $('#lockErr').textContent = '';
+  show('lock');
+}
+$('#btnUnlock').onclick = async () => {
+  const pw = $('#lockPw').value; const err = $('#lockErr'); err.textContent = '';
+  if (!lockRec) {
+    if (pw.length < MIN_PW) { err.textContent = `رمز باید حداقل ${MIN_PW} حرف باشد.`; return; }
+    if (pw !== $('#lockPw2').value) { err.textContent = 'تکرار رمز یکسان نیست.'; return; }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    lockRec = { key: 'lock', salt: b64(salt), hash: await hashPw(pw, salt) };
+    await putOne('meta', lockRec);
+  } else {
+    const h = await hashPw(pw, unb64(lockRec.salt));
+    if (h !== lockRec.hash) { failN++; err.textContent = 'رمز اشتباه است.'; await sleep(Math.min(failN, 5) * 1000); return; }
+  }
+  failN = 0; await enter();
+};
+$('#lockPw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnUnlock').click(); });
+$('#lockPw2').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnUnlock').click(); });
+$('#btnForgot').onclick = e => { e.preventDefault(); $('#forgotBox').classList.toggle('hidden'); };
+$('#btnErase').onclick = async () => {
+  if (prompt('با این کار همه اطلاعات این برنامه پاک می‌شود. برای تأیید بنویس: حذف') !== 'حذف') return;
+  db.close(); await new Promise(r => { const q = indexedDB.deleteDatabase('archive-local'); q.onsuccess = q.onerror = q.onblocked = r; });
+  location.reload();
+};
+async function enter(){
+  unlocked = true;
+  await loadAll(); fillDx(); await runSearch(); show('list'); resetIdle();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+function lockNow(){
+  if (!unlocked) return;
+  stopRec(true); clearUrls(); runAutoBackup();
+  unlocked = false; P = new Map(); curVisits = []; curVoices = []; lastResult = []; ve = null;
+  ['#list', '#detailHead', '#detailVisits', '#existingVoices', '#pendingVoices'].forEach(s => $(s).innerHTML = '');
+  ['#vHist', '#vMeds', '#vFollow', '#q'].forEach(s => $(s).value = '');
+  renderLock();
+}
+$('#btnLock').onclick = lockNow;
+
+let idleTimer, hiddenAt = 0;
+function resetIdle(){ clearTimeout(idleTimer); if (unlocked) idleTimer = setTimeout(lockNow, AUTO_LOCK_MIN * 60000); }
+['click', 'keydown', 'touchstart', 'mousemove'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (unlocked && hiddenAt && Date.now() - hiddenAt > HIDDEN_LOCK_SEC * 1000 && !mediaRec) lockNow();
+});
+
+/* ===================== لیست و جستجو ===================== */
+let debounce;
+$('#q').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(runSearch, 350); });
+['fDx', 'fFrom', 'fTo'].forEach(id => $('#' + id).addEventListener('change', runSearch));
+$('#btnClear').onclick = () => { $('#q').value = ''; $('#fDx').value = ''; $('#fFrom').value = ''; $('#fTo').value = ''; runSearch(); };
+$('#btnNew').onclick = () => openPatientForm(null);
+$('#btnMore').onclick = () => { shown += PAGE_SIZE; renderList(); };
+
+function fillDx(){
+  const list = [...new Set([...P.values()].map(p => (p.diagnosis || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fa'));
+  const cur = $('#fDx').value;
+  $('#fDx').innerHTML = '<option value="">همه تشخیص‌ها</option>' + list.map(d => `<option>${esc(d)}</option>`).join('');
+  $('#fDx').value = list.includes(cur) ? cur : '';
+  $('#dxList').innerHTML = list.map(d => `<option value="${esc(d)}">`).join('');
+}
+
+async function runSearch(){
+  const seq = ++searchSeq;
+  const term = norm($('#q').value).trim();
+  const dx = $('#fDx').value, from = $('#fFrom').value, to = $('#fTo').value;
+  let hit = null;
+  if (term) {
+    hit = new Set();
+    for (const p of P.values()) if (p._n.includes(term)) hit.add(p.id);
+    await new Promise((res, rej) => {                  // جستجو در همه ویزیت‌ها (شرح حال، دارو، پیگیری)
+      const c = store('visits').openCursor();
+      c.onsuccess = () => {
+        const cur = c.result; if (!cur) return res();
+        const v = cur.value;
+        if (!hit.has(v.patient_id) && norm((v.history || '') + ' ' + (v.medications || '') + ' ' + (v.followup || '')).includes(term)) hit.add(v.patient_id);
+        cur.continue();
+      };
+      c.onerror = () => rej(c.error);
+    });
+    if (seq !== searchSeq) return;
+  }
+  let res = [...P.values()].filter(p =>
+    (!hit || hit.has(p.id)) &&
+    (!dx || p.diagnosis === dx) &&
+    ((!from && !to) || p.dates.some(d => (!from || d >= from) && (!to || d <= to))));
+  res.sort((a, b) => ((b.last || '') + '|' + (b.created_at || '')).localeCompare((a.last || '') + '|' + (a.created_at || '')));
+  lastResult = res; shown = PAGE_SIZE; renderList(); renderBackupBanner();
+}
+function renderList(){
+  $('#count').textContent = lastResult.length + ' پرونده' + (P.size !== lastResult.length ? ` (از ${P.size})` : '');
+  const part = lastResult.slice(0, shown);
+  $('#list').innerHTML = part.length ? part.map(p => `
+    <div class="card item" data-id="${esc(p.id)}">
+      <h3>${esc(p.full_name)} ${p.file_code ? `<span class="meta">#${esc(p.file_code)}</span>` : ''}</h3>
+      <div class="meta">آخرین ویزیت: ${fmtDate(p.last)} ${p.mobile ? ' • ' + esc(p.mobile) : ''}</div>
+      <div>${p.diagnosis ? `<span class="tag">${esc(p.diagnosis)}</span>` : ''}${p.insurance ? `<span class="tag ins">${esc(p.insurance)}</span>` : ''}</div>
+      <div class="meta" style="margin-top:4px">${esc((p.lastMeds || '').slice(0, 80))}</div>
+    </div>`).join('') : '<div class="empty">موردی پیدا نشد</div>';
+  $('#list').querySelectorAll('.item').forEach(el => el.onclick = () => openDetail(el.dataset.id));
+  $('#btnMore').classList.toggle('hidden', lastResult.length <= shown);
+}
+async function renderBackupBanner(){
+  const last = await getMeta('lastBackup');
+  const old = !last || (Date.now() - last) > BACKUP_WARN_DAYS * 86400000;
+  const b = $('#bkBanner');
+  if (P.size && old) { b.innerHTML = (last ? 'آخرین پشتیبان بیش از ' + BACKUP_WARN_DAYS + ' روز پیش بوده.' : 'هنوز پشتیبان نگرفته‌ای.') + ' از «تنظیمات و پشتیبان» یک فایل پشتیبان بگیر.'; b.classList.remove('hidden'); }
+  else b.classList.add('hidden');
+}
+
+/* ===================== صفحه بیمار ===================== */
+const cmpV = (a, b) => ((b.visit_date || '') + '|' + (b.created_at || '')) > ((a.visit_date || '') + '|' + (a.created_at || '')) ? 1 : -1;
+const textField = (k, v) => `<div class="field"><div class="k">${k}</div><div class="v">${v ? esc(v) : '—'}</div></div>`;
+
+async function openDetail(id){
+  clearUrls();
+  const p = P.get(id); if (!p) { show('list'); return; }
+  curId = id;
+  const [vs, vo] = await Promise.all([getAll('visits', 'patient_id', id), getAll('voices', 'patient_id', id)]);
+  curVisits = vs.sort(cmpV);
+  curVoices = vo.sort((a, b) => a.created_at > b.created_at ? 1 : -1);
+  $('#detailHead').innerHTML = `
+    <h2 style="margin:0 0 8px">${esc(p.full_name)} ${p.file_code ? `<span class="meta">#${esc(p.file_code)}</span>` : ''}</h2>
+    <div class="info">
+      <div><span class="meta">کد ملی:</span> <span dir="ltr">${esc(p.national_id || '—')}</span></div>
+      <div><span class="meta">موبایل:</span> ${p.mobile ? `<a href="tel:${esc(p.mobile)}" dir="ltr">${esc(p.mobile)}</a>` : '—'}</div>
+      <div><span class="meta">بیمه:</span> ${esc(p.insurance || '—')}</div>
+    </div>
+    <div style="margin-top:8px">${p.diagnosis ? `<span class="tag">${esc(p.diagnosis)}</span>` : '<span class="meta">تشخیص ثبت نشده</span>'}</div>`;
+  const latest = curVisits[0];
+  let html = latest ? `<div class="cur"><div class="meta">داروهای فعلی (ویزیت ${fmtDate(latest.visit_date)})</div><div style="white-space:pre-wrap">${latest.medications ? esc(latest.medications) : '—'}</div></div>` : '';
+  html += `<h2 class="sec">تاریخچه ویزیت‌ها (${curVisits.length})</h2>`;
+  const vHtml = x => `<div class="voice"><span class="meta">${fmtDT(x.created_at)}</span><audio controls preload="none" data-vid="${esc(x.id)}"></audio></div>`;
+  html += curVisits.length ? curVisits.map((v, i) => `
+    <div class="card visit ${i ? 'old' : ''}">
+      <div class="head">
+        <strong>${fmtDate(v.visit_date)} ${i === 0 ? '<span class="tag">آخرین</span>' : ''}</strong>
+        <span><button class="ghost sm" data-edit="${esc(v.id)}">ویرایش</button> <button class="danger sm" data-del="${esc(v.id)}">حذف</button></span>
+      </div>
+      ${textField('شرح حال', v.history)}${textField('داروها', v.medications)}${textField('یادداشت پیگیری', v.followup)}
+      ${curVoices.filter(x => x.visit_id === v.id).map(vHtml).join('')}
+    </div>`).join('') : '<div class="empty">هنوز ویزیتی ثبت نشده. با دکمه «+ شرح حال / دارو جدید» اضافه کن.</div>';
+  const loose = curVoices.filter(x => !curVisits.some(v => v.id === x.visit_id));
+  if (loose.length) html += `<div class="card"><div class="meta">ویس‌های بدون ویزیت</div>${loose.map(vHtml).join('')}</div>`;
+  $('#detailVisits').innerHTML = html;
+  $('#detailVisits').querySelectorAll('audio[data-vid]').forEach(a => { const v = curVoices.find(x => x.id === a.dataset.vid); if (v) a.src = mkUrl(v.blob); });
+  $('#detailVisits').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openVisitForm(curVisits.find(v => v.id === b.dataset.edit)));
+  $('#detailVisits').querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteVisit(b.dataset.del));
+  show('detail');
+}
+$('#dBack').onclick = () => { clearUrls(); runSearch(); show('list'); };
+$('#dEdit').onclick = () => openPatientForm(P.get(curId));
+$('#dNewVisit').onclick = () => openVisitForm(null);
+
+async function deleteVisit(id){
+  if (!confirm('این ویزیت (شرح حال و دارو و ویس‌های آن) حذف شود؟')) return;
+  const tx = db.transaction(['visits', 'voices'], 'readwrite');
+  tx.objectStore('visits').delete(id);
+  curVoices.filter(v => v.visit_id === id).forEach(v => tx.objectStore('voices').delete(v.id));
+  try { await txDone(tx); } catch { alert('خطا در حذف'); return; }
+  await refreshSummary(curId); openDetail(curId);
+}
+$('#dDelete').onclick = async () => {
+  if (!confirm('کل پرونده این بیمار با همه ویزیت‌ها و ویس‌ها برای همیشه حذف شود؟')) return;
+  const tx = db.transaction(['patients', 'visits', 'voices'], 'readwrite');
+  tx.objectStore('patients').delete(curId);
+  curVisits.forEach(v => tx.objectStore('visits').delete(v.id));
+  curVoices.forEach(v => tx.objectStore('voices').delete(v.id));
+  try { await txDone(tx); } catch { alert('خطا در حذف'); return; }
+  P.delete(curId); clearUrls(); fillDx(); await runSearch(); show('list');
+};
+
+/* ===================== فرم مشخصات بیمار ===================== */
+function openPatientForm(p){
+  pEditing = { id: p ? p.id : uid(), isNew: !p, created: p?.created_at };
+  $('#pTitle').textContent = p ? 'ویرایش مشخصات بیمار' : 'بیمار جدید';
+  $('#pName').value = p?.full_name || ''; $('#pCode').value = p?.file_code || '';
+  $('#pNid').value = p?.national_id || ''; $('#pMobile').value = p?.mobile || '';
+  $('#pIns').value = p?.insurance || ''; $('#pDiag').value = p?.diagnosis || '';
+  $('#pErr').textContent = ''; show('pform');
+}
+$('#pCancel').onclick = () => pEditing.isNew ? show('list') : show('detail');
+$('#pSave').onclick = async () => {
+  const name = $('#pName').value.trim();
+  const nid = faToEn($('#pNid').value).replace(/\s/g, '');
+  const mob = faToEn($('#pMobile').value).replace(/[\s-]/g, '');
+  if (!name) { $('#pErr').textContent = 'نام بیمار الزامی است.'; return; }
+  if (nid && !/^\d{10}$/.test(nid)) { $('#pErr').textContent = 'کد ملی باید ۱۰ رقم باشد.'; return; }
+  if (mob && !/^09\d{9}$/.test(mob)) { $('#pErr').textContent = 'شماره موبایل باید ۱۱ رقم و با 09 شروع شود.'; return; }
+  const now = new Date().toISOString();
+  const row = {
+    id: pEditing.id, full_name: name, file_code: $('#pCode').value.trim() || null, national_id: nid || null,
+    mobile: mob || null, insurance: $('#pIns').value.trim() || null, diagnosis: $('#pDiag').value.trim() || null,
+    created_at: pEditing.created || now, updated_at: now
+  };
+  try { await putOne('patients', row); } catch (e) { $('#pErr').textContent = 'خطا در ذخیره: ' + (e.message || e); return; }
+  const old = P.get(row.id);
+  const np = { ...row, dates: old?.dates || [], last: old?.last || null, lastMeds: old?.lastMeds || '', _k: old?._k || '' };
+  indexText(np); P.set(np.id, np); fillDx();
+  if (pEditing.isNew) { curId = np.id; curVisits = []; curVoices = []; openVisitForm(null); }
+  else openDetail(np.id);
+};
+
+/* ===================== فرم ویزیت + ضبط ویس ===================== */
+function openVisitForm(v){
+  const p = P.get(curId);
+  ve = { id: v ? v.id : uid(), isNew: !v, created: v?.created_at, pending: [], existing: v ? curVoices.filter(x => x.visit_id === v.id) : [], removed: [] };
+  $('#vTitle').textContent = (v ? 'ویرایش ویزیت' : 'شرح حال / دارو جدید') + ' — ' + p.full_name;
+  $('#vDate').value = v?.visit_date || todayISO();
+  $('#vHist').value = v?.history || '';
+  $('#vFollow').value = v?.followup || '';
+  if (v) { $('#vMeds').value = v.medications || ''; $('#vMedsNote').textContent = ''; }
+  else {
+    const prev = curVisits[0];
+    $('#vMeds').value = prev?.medications || '';
+    $('#vMedsNote').textContent = prev?.medications ? 'داروهای ویزیت قبلی کپی شده؛ تغییر بده. ویزیت قبلی دست‌نخورده می‌ماند.' : '';
+  }
+  $('#vErr').textContent = ''; clearUrls(); renderVoices(); show('vform');
+}
+$('#vCancel').onclick = () => { stopRec(true); openDetail(curId); };
+
+function renderVoices(){
+  $('#existingVoices').innerHTML = ve.existing.map(v =>
+    `<div class="voice"><span class="meta">${fmtDT(v.created_at)}</span><audio controls preload="none" data-eid="${esc(v.id)}"></audio><button class="danger sm" data-rm="${esc(v.id)}">حذف</button></div>`).join('');
+  $('#existingVoices').querySelectorAll('audio').forEach(a => { const v = ve.existing.find(x => x.id === a.dataset.eid); if (v) a.src = mkUrl(v.blob); });
+  $('#existingVoices').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    const x = ve.existing.find(y => y.id === b.dataset.rm);
+    ve.removed.push(x); ve.existing = ve.existing.filter(y => y !== x); renderVoices();
+  });
+  $('#pendingVoices').innerHTML = ve.pending.map((p, i) =>
+    `<div class="voice"><span class="meta">جدید (ذخیره نشده)</span><audio controls src="${p.url}"></audio><button class="danger sm" data-pi="${i}">حذف</button></div>`).join('');
+  $('#pendingVoices').querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { ve.pending.splice(+b.dataset.pi, 1); renderVoices(); });
+}
+
+let mediaRec = null, mediaStream = null, chunks = [], recTick = null, recStart = 0, discardRec = false;
+const pickMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+$('#btnRec').onclick = async () => {
+  if (mediaRec) { stopRec(false); return; }
+  if (!window.MediaRecorder || !navigator.mediaDevices) { alert('این مرورگر ضبط صدا را پشتیبانی نمی‌کند. می‌توانید فایل صوتی آپلود کنید.'); return; }
+  try { mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { alert('دسترسی به میکروفون ممکن نشد. اجازه میکروفون را در تنظیمات مرورگر بررسی کن.'); return; }
+  const mime = pickMime();
+  mediaRec = new MediaRecorder(mediaStream, mime ? { mimeType: mime } : undefined);
+  chunks = []; discardRec = false;
+  mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mediaRec.onstop = () => {
+    clearInterval(recTick); $('#recTime').classList.add('hidden');
+    mediaStream.getTracks().forEach(t => t.stop());
+    const type = (mediaRec.mimeType || mime || 'audio/webm').split(';')[0];
+    const blob = new Blob(chunks, { type });
+    mediaRec = null; mediaStream = null;
+    $('#btnRec').textContent = '🎙️ شروع ضبط';
+    if (!discardRec && blob.size && ve) { ve.pending.push({ blob, url: mkUrl(blob) }); renderVoices(); }
+  };
+  mediaRec.start();
+  recStart = Date.now();
+  $('#btnRec').textContent = '⏹️ پایان ضبط'; $('#recTime').classList.remove('hidden');
+  recTick = setInterval(() => {
+    const s = Math.floor((Date.now() - recStart) / 1000);
+    $('#recTime').textContent = '● ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 500);
+};
+function stopRec(discard){ if (mediaRec) { discardRec = discard; try { mediaRec.stop(); } catch {} } }
+$('#fileAudio').onchange = e => {
+  for (const f of e.target.files) ve.pending.push({ blob: f, url: mkUrl(f) });
+  e.target.value = ''; renderVoices();
+};
+
+$('#vSave').onclick = async () => {
+  if (mediaRec) { stopRec(false); await sleep(500); }
+  const btn = $('#vSave'); btn.disabled = true; $('#vErr').textContent = 'در حال ذخیره…';
+  try {
+    const now = new Date().toISOString();
+    const row = {
+      id: ve.id, patient_id: curId, visit_date: $('#vDate').value || null,
+      history: $('#vHist').value.trim() || null, medications: $('#vMeds').value.trim() || null,
+      followup: $('#vFollow').value.trim() || null, created_at: ve.created || now, updated_at: now
+    };
+    const tx = db.transaction(['visits', 'voices'], 'readwrite');
+    tx.objectStore('visits').put(row);
+    ve.removed.forEach(v => tx.objectStore('voices').delete(v.id));
+    ve.pending.forEach(p => tx.objectStore('voices').put({ id: uid(), patient_id: curId, visit_id: ve.id, created_at: now, blob: p.blob }));
+    await txDone(tx);
+    await refreshSummary(curId);
+    await openDetail(curId);
+  } catch (e) {
+    $('#vErr').textContent = 'خطا در ذخیره: ' + (e.message || e) + ' (شاید فضای ذخیره‌سازی پر شده باشد)';
+  } finally { btn.disabled = false; }
+};
+
+/* ===================== تنظیمات / پشتیبان ===================== */
+$('#btnSettings').onclick = openSettings;
+$('#sBack').onclick = () => { runSearch(); show('list'); };
+async function openSettings(){
+  $('#sMsg').textContent = ''; show('settings');
+  const ai = $('#autoInfo');
+  if (NB) { const ap = await getMeta('autoPath'); ai.classList.remove('hidden'); ai.innerHTML = '✅ پشتیبان خودکار فعال است. بعد از هر تغییر و هنگام قفل/خروج، یک نسخه کامل (با ویس‌ها) در پوشهٔ <b>Documents\\Archive-Backups</b> ذخیره می‌شود و ۳۰ روز اخیر نگه داشته می‌شود.' + (ap ? '<br><span dir="ltr">' + esc(ap) + '</span>' : '') + '<br>این فایل‌ها رمزگذاری نشده‌اند؛ پوشه را جای امن نگه دار و گاهی روی فلش یا هارد دیگری کپی کن.'; }
+  else ai.classList.add('hidden');
+  const last = await getMeta('lastBackup');
+  $('#lastBackup').textContent = last ? 'آخرین پشتیبان: ' + fmtDT(last) : 'هنوز پشتیبان نگرفته‌ای.';
+  try {
+    const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    if (est && est.quota) {
+      const mb = n => (n / 1048576).toFixed(1);
+      $('#storInfo').textContent = `استفاده‌شده: ${mb(est.usage)} مگابایت از حدود ${mb(est.quota)} مگابایت قابل استفاده`;
+      $('#storBar').style.width = Math.min(100, est.usage / est.quota * 100) + '%';
+    } else $('#storInfo').textContent = 'اطلاعات حجم در دسترس نیست.';
+    const pers = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null;
+    $('#persistInfo').textContent = pers ? 'ذخیره‌سازی دائمی فعال است (مرورگر خودش اطلاعات را پاک نمی‌کند).' : 'ذخیره‌سازی دائمی فعال نیست؛ در کمبود فضا مرورگر ممکن است اطلاعات را پاک کند. پشتیبان فراموش نشود.';
+  } catch { $('#storInfo').textContent = 'اطلاعات حجم در دسترس نیست.'; }
+}
+$('#btnPersist').onclick = async () => {
+  try { const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; $('#sMsg').textContent = ok ? 'ذخیره‌سازی دائمی فعال شد.' : 'مرورگر درخواست را نپذیرفت. نصب برنامه روی صفحه اصلی کمک می‌کند.'; openSettingsInfoOnly(); } catch {}
+};
+async function openSettingsInfoOnly(){ const pers = navigator.storage.persisted ? await navigator.storage.persisted() : null; $('#persistInfo').textContent = pers ? 'ذخیره‌سازی دائمی فعال است.' : 'ذخیره‌سازی دائمی فعال نیست.'; }
+
+function download(name, data, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function makeBackup(withVoices){
+  const data = { app: 'archive-local', version: 1, exported_at: new Date().toISOString(), patients: await getAll('patients'), visits: await getAll('visits'), voices: [] };
+  if (withVoices) for (const v of await getAll('voices')) data.voices.push({ id: v.id, patient_id: v.patient_id, visit_id: v.visit_id, created_at: v.created_at, type: v.blob.type, data: await blobToB64(v.blob) });
+  return data;
+}
+async function packBackup(data, pw){
+  let out = JSON.stringify(data);
+  if (pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(pw, salt, ['encrypt']), te.encode(out));
+    out = JSON.stringify({ app: 'archive-local', enc: true, salt: b64(salt), iv: b64(iv), data: b64(ct) });
+  }
+  return out;
+}
+/* پشتیبان خودکار (فقط در نسخه دسکتاپ) */
+const NB = window.nativeBackup || null;
+let abTimer = null, abBusy = false;
+function scheduleAutoBackup(){ if (!NB || !db) return; clearTimeout(abTimer); abTimer = setTimeout(runAutoBackup, 15000); }
+async function runAutoBackup(){
+  if (!NB || abBusy) return; abBusy = true; clearTimeout(abTimer);
+  try { const r = await NB.save(JSON.stringify(await makeBackup(true))); if (r && r.ok) { await setMeta('lastBackup', Date.now()); await setMeta('autoPath', r.path); } }
+  catch (e) {} finally { abBusy = false; }
+}
+$('#btnShare').onclick = async () => {
+  const msg = $('#sMsg'); msg.style.color = ''; msg.textContent = '';
+  try {
+    const withVoices = confirm('ویس‌ها هم در فایل پشتیبان باشند؟\n\nتأیید = بله\nانصراف = فقط متن‌ها');
+    let pw = HAS_SUBTLE ? (prompt('رمز برای رمزگذاری فایل (خالی = بدون رمز):') || '') : '';
+    msg.textContent = 'در حال ساخت فایل…';
+    const out = await packBackup(await makeBackup(withVoices), pw);
+    const file = new File([out], `backup-${todayISO()}${pw ? '-enc' : ''}.json`, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'پشتیبان بایگانی' });
+      await setMeta('lastBackup', Date.now());
+      msg.style.color = 'var(--pri)'; msg.textContent = 'فایل ارسال شد. (در پنجرهٔ باز شده Save to Files یا تلگرام را انتخاب کن.)';
+    } else { download(file.name, out, 'application/json'); await setMeta('lastBackup', Date.now()); msg.style.color = 'var(--pri)'; msg.textContent = 'فایل دانلود شد.'; }
+  } catch (e) { if (e && e.name === 'AbortError') { msg.textContent = ''; return; } msg.textContent = 'خطا: ' + (e.message || e); }
+};
+$('#btnBackup').onclick = async () => {
+  const msg = $('#sMsg'); msg.textContent = '';
+  try {
+    const withVoices = confirm('ویس‌ها هم در فایل پشتیبان باشند؟\n\nتأیید = بله (حجم فایل بیشتر می‌شود)\nانصراف = فقط متن‌ها');
+    let pw = '';
+    if (HAS_SUBTLE) pw = prompt('برای رمزگذاری فایل پشتیبان یک رمز بنویس.\nخالی بگذاری = بدون رمز.\n\nاین رمز را فراموش نکن؛ بدون آن فایل باز نمی‌شود.') || '';
+    msg.textContent = 'در حال ساخت فایل پشتیبان…';
+    const data = { app: 'archive-local', version: 1, exported_at: new Date().toISOString(), patients: await getAll('patients'), visits: await getAll('visits'), voices: [] };
+    if (withVoices) for (const v of await getAll('voices')) data.voices.push({ id: v.id, patient_id: v.patient_id, visit_id: v.visit_id, created_at: v.created_at, type: v.blob.type, data: await blobToB64(v.blob) });
+    let out = JSON.stringify(data);
+    if (pw) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(pw, salt, ['encrypt']), te.encode(out));
+      out = JSON.stringify({ app: 'archive-local', enc: true, salt: b64(salt), iv: b64(iv), data: b64(ct) });
+    }
+    download(`backup-${todayISO()}${pw ? '-enc' : ''}.json`, out, 'application/json');
+    await setMeta('lastBackup', Date.now());
+    $('#lastBackup').textContent = 'آخرین پشتیبان: ' + fmtDT(Date.now());
+    msg.style.color = 'var(--pri)'; msg.textContent = `پشتیبان ساخته شد (${data.patients.length} بیمار، ${data.visits.length} ویزیت${withVoices ? '، ' + data.voices.length + ' ویس' : ''}). فایل را جای امن نگه دار.`;
+  } catch (e) { msg.style.color = ''; msg.textContent = 'خطا در پشتیبان‌گیری: ' + (e.message || e); }
+};
+$('#btnCsv').onclick = async () => {
+  const ps = await getAll('patients'), vs = await getAll('visits');
+  const cols = ['file_code', 'full_name', 'national_id', 'mobile', 'insurance', 'diagnosis', 'visit_date', 'history', 'medications', 'followup'];
+  const rows = [];
+  for (const p of ps) { const mine = vs.filter(v => v.patient_id === p.id).sort((a, b) => (a.visit_date || '') > (b.visit_date || '') ? 1 : -1); (mine.length ? mine : [{}]).forEach(v => rows.push({ ...p, ...v })); }
+  const csv = '﻿' + [cols.join(','), ...rows.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g, '""') + '"').join(','))].join('\r\n');
+  download(`archive-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+};
+$('#fileRestore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const msg = $('#sMsg'); msg.style.color = ''; msg.textContent = 'در حال خواندن فایل…';
+  try {
+    let obj = JSON.parse(await f.text());
+    if (obj && obj.enc) {
+      if (!HAS_SUBTLE) throw new Error('این فایل رمزگذاری شده و این مرورگر از رمزگشایی پشتیبانی نمی‌کند.');
+      const pw = prompt('رمز فایل پشتیبان را بنویس:'); if (pw == null) { msg.textContent = ''; return; }
+      let plain;
+      try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(obj.iv) }, await aesKey(pw, unb64(obj.salt), ['decrypt']), unb64(obj.data)); }
+      catch { throw new Error('رمز اشتباه است یا فایل خراب است.'); }
+      obj = JSON.parse(td.decode(plain));
+    }
+    let patients, visits, voices = [];
+    if (Array.isArray(obj)) {                       // خروجی نسخه آنلاین (Supabase)
+      patients = obj.map(({ visits: vs, ...p }) => p);
+      visits = obj.flatMap(p => (p.visits || []));
+    } else if (obj && obj.app === 'archive-local') { patients = obj.patients || []; visits = obj.visits || []; voices = obj.voices || []; }
+    else throw new Error('این فایل، فایل پشتیبان این برنامه نیست.');
+    if (!confirm(`${patients.length} بیمار، ${visits.length} ویزیت و ${voices.length} ویس وارد شود؟\nاطلاعاتی که شناسه یکسان دارند جایگزین می‌شوند.`)) { msg.textContent = ''; return; }
+    const tx = db.transaction(['patients', 'visits', 'voices'], 'readwrite');
+    patients.forEach(p => tx.objectStore('patients').put({ id: p.id, full_name: p.full_name, file_code: p.file_code ?? null, national_id: p.national_id ?? null, mobile: p.mobile ?? null, insurance: p.insurance ?? null, diagnosis: p.diagnosis ?? null, created_at: p.created_at || new Date().toISOString(), updated_at: p.updated_at || new Date().toISOString() }));
+    visits.forEach(v => tx.objectStore('visits').put({ id: v.id, patient_id: v.patient_id, visit_date: v.visit_date ?? null, history: v.history ?? null, medications: v.medications ?? null, followup: v.followup ?? null, created_at: v.created_at || new Date().toISOString(), updated_at: v.updated_at || new Date().toISOString() }));
+    voices.forEach(v => tx.objectStore('voices').put({ id: v.id, patient_id: v.patient_id, visit_id: v.visit_id, created_at: v.created_at, blob: new Blob([unb64(v.data)], { type: v.type || 'audio/webm' }) }));
+    await txDone(tx);
+    await loadAll(); fillDx();
+    msg.style.color = 'var(--pri)'; msg.textContent = 'بازیابی انجام شد.';
+  } catch (e) { msg.style.color = ''; msg.textContent = 'خطا در بازیابی: ' + (e.message || e); }
+};
+$('#btnChangePw').onclick = async () => {
+  const old = prompt('رمز فعلی:'); if (old == null) return;
+  if (await hashPw(old, unb64(lockRec.salt)) !== lockRec.hash) { alert('رمز فعلی اشتباه است.'); return; }
+  const n1 = prompt(`رمز جدید (حداقل ${MIN_PW} حرف):`); if (n1 == null) return;
+  if (n1.length < MIN_PW) { alert('رمز کوتاه است.'); return; }
+  if (prompt('تکرار رمز جدید:') !== n1) { alert('تکرار رمز یکسان نیست.'); return; }
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  lockRec = { key: 'lock', salt: b64(salt), hash: await hashPw(n1, salt) };
+  await putOne('meta', lockRec); alert('رمز تغییر کرد.');
+};
+
+/* ===================== شروع ===================== */
+(async () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!window.indexedDB) { document.body.innerHTML = '<div class="wrap"><div class="card"><h3>این مرورگر ذخیره‌سازی محلی را پشتیبانی نمی‌کند.</h3></div></div>'; return; }
+  try { db = await openDB(); } catch (e) { document.body.innerHTML = '<div class="wrap"><div class="card"><h3>خطا در باز کردن پایگاه داده</h3><p>در حالت ناشناس (Private) این برنامه کار نمی‌کند. مرورگر را در حالت عادی باز کن.</p></div></div>'; return; }
+  lockRec = (await req(store('meta').get('lock'))) || null;
+  renderLock();
+})();
+</script>
+</body>
+</html>
